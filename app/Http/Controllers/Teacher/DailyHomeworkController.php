@@ -383,6 +383,31 @@ class DailyHomeworkController extends Controller
             $earlyRemindItems
         );
 
+        // Link bài tập trực tuyến còn hạn: hạn từ ngày được chọn trở đi, hoặc bài không hạn tạo trong 7 ngày gần đây
+        $openExercises = \App\Models\Exercise::where('class_id', $classId)
+            ->published()
+            ->where(function ($query) use ($selectedDate) {
+                $query->whereDate('due_date', '>=', $selectedDate->toDateString())
+                    ->orWhere(function ($q) use ($selectedDate) {
+                        $q->whereNull('due_date')->where('created_at', '>=', $selectedDate->copy()->subDays(7));
+                    });
+            })
+            ->with('subject')
+            ->orderByRaw('due_date IS NULL, due_date')
+            ->get();
+
+        if ($openExercises->isNotEmpty()) {
+            $message .= "\n\n━━━━━━━━━━━━━━━━━━━━\n";
+            $message .= "📲 BÀI TẬP TRỰC TUYẾN (làm trên điện thoại, có điểm ngay):\n";
+            foreach ($openExercises as $exercise) {
+                $subjectName = $exercise->subject?->name ? "{$exercise->subject->name} - " : '';
+                $due = $exercise->due_date ? " (Hạn: {$exercise->due_date->format('d/m/Y')})" : '';
+                $message .= "• {$subjectName}{$exercise->title}{$due}\n";
+                $message .= "  " . route('public.exercise.show', [$slug ?: $token, $exercise]) . "\n";
+            }
+            $message .= "(Học sinh nhập mã cá nhân thầy cô đã phát để làm bài)";
+        }
+
         // --- BỔ SUNG: AI TẠO KẾ HOẠCH HỌC TẬP THÔNG MINH ---
         if ($withAiPlan) {
             // Thu thập tất cả bài tập cần làm (ngày mai, ngày kia, và nhắc sớm)

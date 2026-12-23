@@ -96,6 +96,22 @@ class ClassModel extends Model
     }
 
     /**
+     * Get all students (roster) of this class.
+     */
+    public function students()
+    {
+        return $this->hasMany(Student::class, 'class_id')->orderBy('name');
+    }
+
+    /**
+     * Get all online exercises of this class.
+     */
+    public function exercises()
+    {
+        return $this->hasMany(Exercise::class, 'class_id');
+    }
+
+    /**
      * Get all users assigned to this class.
      */
     public function users()

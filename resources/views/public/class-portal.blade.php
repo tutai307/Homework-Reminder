@@ -31,6 +31,28 @@
     </div>
 </div>
 
+@if($openExercises->isNotEmpty())
+    <div class="card shadow-sm mb-4 border-success border-opacity-50">
+        <div class="card-header bg-success bg-opacity-10 fw-semibold text-success">
+            <i class="bi bi-ui-checks me-2"></i>Bài tập trực tuyến (làm trên điện thoại, có điểm ngay)
+        </div>
+        <div class="list-group list-group-flush">
+            @foreach($openExercises as $exercise)
+                <a href="{{ route('public.exercise.show', [$class->public_share_slug, $exercise]) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="fw-semibold">{{ $exercise->title }}</div>
+                        <small class="text-muted">
+                            {{ $exercise->subject?->name ?? 'Bài tập' }} · {{ $exercise->questions_count }} câu
+                            @if($exercise->due_date) · Hạn {{ $exercise->due_date->format('d/m/Y') }} @endif
+                        </small>
+                    </div>
+                    <span class="btn btn-sm btn-success text-nowrap">Làm bài <i class="bi bi-arrow-right"></i></span>
+                </a>
+            @endforeach
+        </div>
+    </div>
+@endif
+
 <div class="row g-4">
     <div class="col-lg-6">
         <div class="card h-100">

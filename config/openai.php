@@ -25,4 +25,16 @@ return [
     */
 
     'request_timeout' => env('OPENAI_REQUEST_TIMEOUT', 30),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Quét đề tạo bài tập trực tuyến
+    |--------------------------------------------------------------------------
+    |
+    | Model đọc ảnh + tự giải đề (qua OpenRouter). Model có suy luận (reasoning)
+    | cho đáp án chính xác hơn nhưng chậm và đắt hơn. reasoning: none|low|medium|high.
+    */
+    'exercise_model' => env('AI_EXERCISE_MODEL', 'google/gemini-3.8-flash'),
+    'exercise_reasoning' => env('AI_EXERCISE_REASONING', 'medium'),
+    'exercise_timeout' => (int) env('AI_EXERCISE_TIMEOUT', 280),
 ];

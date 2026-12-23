@@ -119,6 +119,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user can manage students and online exercises (scores are private, so monitors are excluded).
+     */
+    public function canManageExercises(): bool
+    {
+        return $this->isAdmin() || $this->isTeacher();
+    }
+
+    /**
      * Check if user has access to a class.
      */
     public function hasAccessToClass($classId): bool

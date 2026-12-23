@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClassModel;
+use App\Models\Exercise;
 use App\Models\HomeworkItem;
 use App\Models\Timetable;
 use Carbon\Carbon;
@@ -53,6 +54,17 @@ class ClassPortalController extends Controller
             return $item->due_date ? $item->due_date->format('Y-m-d') : 'no_due_date';
         });
 
+        // Bài tập trực tuyến còn hạn nộp
+        $openExercises = Exercise::where('class_id', $class->id)
+            ->published()
+            ->where(function ($query) use ($now) {
+                $query->whereNull('due_date')->orWhereDate('due_date', '>=', $now->toDateString());
+            })
+            ->with('subject')
+            ->withCount('questions')
+            ->orderByRaw('due_date IS NULL, due_date')
+            ->get();
+
         $weekdayNames = [
             1 => 'Thứ 2',
             2 => 'Thứ 3',
@@ -71,6 +83,7 @@ class ClassPortalController extends Controller
             'timetablesByWeekday' => $timetablesByWeekday,
             'itemsByDueDate' => $itemsByDueDate,
             'weekdayNames' => $weekdayNames,
+            'openExercises' => $openExercises,
         ]);
     }
 }

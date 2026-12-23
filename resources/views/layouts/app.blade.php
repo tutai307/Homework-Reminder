@@ -221,6 +221,13 @@
                                 </a>
                             </li>
                         @endif
+                        @if(Auth::user()->canManageExercises())
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('teacher.exercises.index') }}">
+                                    <i class="bi bi-ui-checks me-1"></i>Bài tập trực tuyến
+                                </a>
+                            </li>
+                        @endif
                         @if(Auth::user()->isTeacher() && Auth::user()->classes()->count() > 0)
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ route('teacher.class-monitor.index') }}">

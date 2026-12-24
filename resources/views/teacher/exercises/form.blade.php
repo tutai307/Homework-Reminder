@@ -355,7 +355,8 @@
                 <div class="form-text">Nhiều cách viết đúng thì ngăn cách bằng dấu <code>|</code>. Không phân biệt hoa thường; số 0,5 và 0.5 được coi là như nhau.</div>`;
         }
         return `<label class="form-label small text-muted mb-1">Gợi ý đáp án (hiện cho học sinh sau khi nộp)</label>
-            <textarea class="form-control form-control-sm" rows="2" data-field="answer">${esc(q.answer)}</textarea>
+            <textarea ${mathAttrs(q.answer, 'answer')}form-control form-control-sm" rows="2" data-field="answer">${esc(q.answer)}</textarea>
+            ${mathDisplay(q.answer, 'answer', 'form-control-sm')}
             <div class="form-text">Câu tự luận không chấm điểm, học sinh làm vào vở.</div>`;
     }
 

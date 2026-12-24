@@ -189,14 +189,15 @@
                     <div class="mb-3">
                         <div class="d-flex justify-content-between small">
                             <span class="fw-semibold">Câu {{ $pos }}
-                                <span class="text-muted fw-normal">· Đáp án: {{ $q->type === 'multiple_choice' || $q->type === 'true_false' ? $displayAnswer($q, $q->correct_answer) : \Illuminate\Support\Str::limit($q->correct_answer, 20) }}</span>
+                                <span class="text-muted fw-normal">· Đáp án: {{ $q->type === 'multiple_choice' || $q->type === 'true_false' ? $displayAnswer($q, $q->correct_answer) : explode('|', (string) $q->correct_answer)[0] }}</span>
                             </span>
                             <span>{{ $rate === null ? 'Chưa có bài' : $rate . '% (' . $stat['correct'] . '/' . $stat['answered'] . ')' }}</span>
                         </div>
                         <div class="progress" style="height: 8px">
                             <div class="progress-bar bg-{{ $bar }}" style="width: {{ $rate ?? 0 }}%"></div>
                         </div>
-                        <div class="small text-muted math-content mt-1">{{ \Illuminate\Support\Str::limit($q->content, 140) }}</div>
+                        {{-- Không cắt ngắn đề có công thức: cắt giữa $...$ sẽ hiện mã thô --}}
+                        <div class="small text-muted math-content mt-1 {{ str_contains($q->content, '$') ? 'text-truncate-2' : '' }}">{{ str_contains($q->content, '$') ? $q->content : \Illuminate\Support\Str::limit($q->content, 140) }}</div>
                     </div>
                 @empty
                     <p class="text-muted mb-0">Bài tập chỉ có câu tự luận, không có thống kê tự động.</p>
@@ -206,6 +207,12 @@
     </div>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .text-truncate-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+@endpush
 
 @push('scripts')
 <script>
